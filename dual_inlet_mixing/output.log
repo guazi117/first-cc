@@ -1,0 +1,7 @@
+{错误使用 optimoptions
+指定的求解器无效。提供求解器名称或句柄(例如 'fmincon' 或 @fminunc)。
+请键入 DOC OPTIMOPTIONS 以获取求解器列表。
+
+出错 main (第 47 行)
+opts = optimoptions('fsolve','Display','iter','MaxIter',1000,...
+} 

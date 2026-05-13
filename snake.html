@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>贪吃蛇</title></head>
+<body style="margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#1a1a1a">
+<canvas id="c"></canvas>
+<script>
+const S=20,N=20,C=N*S;
+const c=document.getElementById('c');c.width=c.height=C;
+const ctx=c.getContext('2d');
+let snake,dir,nextDir,food,score,over,paused;
+
+function init(){
+  snake=[[N/2|0,N/2|0]];
+  dir=[1,0];nextDir=[1,0];
+  score=0;over=false;paused=false;
+  spawnFood();
+}
+
+function spawnFood(){
+  const occupied=new Set(snake.map(p=>p[0]+','+p[1]));
+  do food=[Math.random()*N|0,Math.random()*N|0];
+  while(occupied.has(food[0]+','+food[1]));
+}
+
+function update(){
+  if(over||paused)return;
+  dir=nextDir;
+  const h=snake[0],nx=h[0]+dir[0],ny=h[1]+dir[1];
+  if(nx<0||nx>=N||ny<0||ny>=N){over=true;return;}
+  const hit=snake.findIndex(p=>p[0]===nx&&p[1]===ny);
+  if(hit>=0&&hit!==snake.length-1){over=true;return;}
+  snake.unshift([nx,ny]);
+  if(nx===food[0]&&ny===food[1]){score++;spawnFood();}
+  else snake.pop();
+}
+
+function draw(){
+  ctx.fillStyle='#111';ctx.fillRect(0,0,C,C);
+  ctx.fillStyle='#222';
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)
+    if((i+j)%2===0)ctx.fillRect(i*S,j*S,S,S);
+  ctx.fillStyle='#e74c3c';ctx.fillRect(food[0]*S,food[1]*S,S,S);
+  snake.forEach((p,i)=>{
+    ctx.fillStyle=i===0?'#5ba3ff':'#3a7bd5';
+    ctx.fillRect(p[0]*S+1,p[1]*S+1,S-2,S-2);
+  });
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='13px sans-serif';
+  ctx.fillText(score,6,15);
+  if(over){
+    ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,0,C,C);
+    ctx.fillStyle='#fff';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+    ctx.fillText('游戏结束',C/2,C/2-8);
+    ctx.font='13px sans-serif';ctx.fillText('按空格重新开始',C/2,C/2+20);
+  }
+}
+
+addEventListener('keydown',e=>{
+  if(e.key===' '){e.preventDefault();if(over)init();else paused=!paused;return;}
+  if(over||paused)return;
+  const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(m&&(m[0]!==-dir[0]||m[1]!==-dir[1]))nextDir=m;
+});
+
+init();
+setInterval(()=>{update();draw();},130);
+</script>
+</body>
+</html>
